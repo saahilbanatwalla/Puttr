@@ -6,6 +6,7 @@ import { drawArc, drawSkeleton, nearestIndex } from "@/lib/draw";
 import { analyseFrames, SwingError } from "@/lib/metrics";
 import { loadLandmarker, runPose, type PoseRun } from "@/lib/pose";
 import type { Analysis, Club, Hand, Profile } from "@/lib/types";
+import CameraGuide, { ballLabel } from "./CameraGuide";
 import PickUp from "./PickUp";
 import Replay from "./Replay";
 import Results from "./Results";
@@ -66,6 +67,8 @@ export default function Analyse() {
   const abort = useRef<AbortController | null>(null);
 
   const [hasSwings, setHasSwings] = useState(false);
+  const [camAspect, setCamAspect] = useState(9 / 16);
+  const [showGuide, setShowGuide] = useState(true);
   const [heightText, setHeightText] = useState("175");
   useEffect(() => { const p = loadProfile(); setProfile(p); setHeightText(String(p.heightCm)); }, []);
   useEffect(() => { if (stage === "setup") listSwings().then((x) => setHasSwings(x.length > 0)).catch(() => {}); }, [stage]);
@@ -291,13 +294,25 @@ export default function Analyse() {
 
       {(stage === "camera" || stage === "countdown" || stage === "recording") && (
         <section className="panel mb-4">
-          <div className="relative mx-auto aspect-[9/16] max-h-[64vh] w-full overflow-hidden rounded-2xl bg-black sm:aspect-video">
-            <video ref={live} playsInline muted autoPlay className="absolute inset-0 size-full object-contain" />
+          <div className="relative mx-auto overflow-hidden rounded-2xl bg-black"
+            style={{ aspectRatio: `${camAspect}`, width: `min(100%, calc(64vh * ${camAspect}))` }}>
+            <video ref={live} playsInline muted autoPlay className="absolute inset-0 size-full object-cover"
+              onLoadedMetadata={(e) => { const v = e.currentTarget; if (v.videoWidth && v.videoHeight) setCamAspect(v.videoWidth / v.videoHeight); }} />
+            {showGuide && <CameraGuide aspect={camAspect} club={club} hand={profile.hand} />}
             {stage === "countdown" && <div className="absolute inset-0 grid place-items-center text-8xl font-bold text-lime drop-shadow-lg" aria-live="assertive">{count}</div>}
             {stage === "recording" && <span className="absolute left-3 top-3 rounded-full bg-amber px-3 py-1 text-sm font-bold text-deep" aria-live="polite">Recording</span>}
           </div>
+          <div className="mt-3 flex items-start justify-between gap-3">
+            <p className="text-sm text-muted">
+              Stand inside the outline with your feet on the line. <span className="font-semibold text-lime">{ballLabel(club)}.</span>
+            </p>
+            <button className="btn-quiet shrink-0 !min-h-10 text-sm text-cyan" onClick={() => setShowGuide((g) => !g)} aria-pressed={showGuide}>
+              {showGuide ? "Hide guide" : "Show guide"}
+            </button>
+          </div>
           {stage === "camera" ? (
             <div className="mt-4 grid gap-3">
+              <div>{clubPicker}</div>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-sm font-semibold text-muted">Record for</span>
                 <div className="seg" role="group" aria-label="Recording length">
