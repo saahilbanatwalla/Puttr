@@ -1,0 +1,107 @@
+/*
+  Puttr: "Night Range" design system.
+  Idea: a floodlit driving range at night. Dark fairway greens with mown stripes as the ground,
+  white cards for anything you read, electric lime for the one main action and good scores,
+  sky cyan for data, amber for things to work on. One typeface: Space Grotesk.
+  Tokens are CSS variables that cards re-scope, so the same utility classes read well on both.
+*/
+@import "tailwindcss";
+
+:root {
+  /* Page (dark) context */
+  --ink: #ffffff;
+  --muted: #b9cdbe;
+  --line: rgba(255, 255, 255, 0.16);
+  --surface: rgba(255, 255, 255, 0.07);
+  --good: #c8f94a;
+  --ok: #ffd166;
+  --work: #ff8a3d;
+  --focus: #c8f94a;
+  /* Fixed brand colours */
+  --turf: #0b2513;
+  --fairway: #2f7a3a;
+  --lime: #c8f94a;
+  --cyan: #6fe3f0;
+  --amber: #ff8a3d;
+  --paper: #ffffff;
+  --deep-ink: #0e2414;
+  color-scheme: dark;
+}
+
+/* Card (light) context: same token names, readable values on white */
+.card {
+  --ink: #0e2414;
+  --muted: #4e6355;
+  --line: #e2eae3;
+  --surface: #eef3ee;
+  --good: #23803a;
+  --ok: #8f5a00;
+  --work: #c2410c;
+  --focus: #0e7c86;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
+  --color-good: var(--good);
+  --color-ok: var(--ok);
+  --color-work: var(--work);
+  --color-lime: var(--lime);
+  --color-cyan: var(--cyan);
+  --color-amber: var(--amber);
+  --color-turf: var(--turf);
+  --color-paper: var(--paper);
+  --color-deep: var(--deep-ink);
+  --font-sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html { background: var(--turf); }
+  body {
+    @apply text-ink font-sans antialiased;
+    min-height: 100dvh;
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 56px, rgba(0, 0, 0, 0.06) 56px 112px),
+      radial-gradient(120% 55% at 50% 0%, #2f7a3a 0%, #164a23 45%, #0b2513 100%);
+    background-attachment: fixed;
+  }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.015em; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  input[type="file"] { display: none; }
+  input[type="checkbox"] { accent-color: #23803a; }
+  a { text-underline-offset: 3px; }
+}
+
+@layer components {
+  /* White reading surface */
+  .card { @apply rounded-3xl p-5; background: var(--paper); color: var(--ink); }
+  /* Translucent surface on the dark ground, for stats and media */
+  .panel { @apply rounded-3xl p-5; background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+
+  .btn {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-5 text-base font-bold disabled:cursor-default disabled:opacity-50;
+    background: var(--lime); color: var(--deep-ink);
+  }
+  .btn-alt {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-5 text-base font-bold text-ink;
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 35%, transparent);
+  }
+  .btn-quiet { @apply inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-2 font-semibold text-muted; }
+
+  .field { @apply grid gap-1.5 text-sm font-semibold text-muted; }
+  .input { @apply min-h-12 rounded-xl border border-line bg-paper px-3 text-base text-ink; }
+
+  .seg { @apply inline-flex max-w-full gap-1 rounded-2xl p-1; background: var(--surface); }
+  .seg > button { @apply min-h-10 cursor-pointer whitespace-nowrap rounded-xl px-3.5 font-semibold text-muted; }
+  .seg > button[aria-pressed="true"], .seg > button[aria-selected="true"] { background: var(--lime); color: var(--deep-ink); }
+
+  .pill { @apply inline-block rounded-full px-2 py-0.5 text-xs font-semibold text-muted align-middle; background: var(--surface); }
+
+  /* The one big moment: the score */
+  .score-xl { font-size: clamp(64px, 18vw, 88px); line-height: 0.9; font-weight: 700; letter-spacing: -0.04em; color: var(--lime); font-variant-numeric: tabular-nums; }
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
