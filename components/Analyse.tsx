@@ -70,6 +70,14 @@ export default function Analyse() {
   useEffect(() => { const p = loadProfile(); setProfile(p); setHeightText(String(p.heightCm)); }, []);
   useEffect(() => { if (stage === "setup") listSwings().then((x) => setHasSwings(x.length > 0)).catch(() => {}); }, [stage]);
   useEffect(() => () => { stream.current?.getTracks().forEach((t) => t.stop()); }, []);
+  // Connect the camera to the preview once React has drawn the <video> for the camera stage.
+  const showingCamera = stage === "camera" || stage === "countdown" || stage === "recording";
+  useEffect(() => {
+    const v = live.current, s = stream.current;
+    if (!showingCamera || !v || !s) return;
+    if (v.srcObject !== s) v.srcObject = s;
+    v.play().catch(() => {});
+  }, [showingCamera, stage]);
   // Start downloading the pose model early so analysis starts faster.
   useEffect(() => { loadLandmarker().catch(() => {}); }, []);
 
@@ -102,7 +110,7 @@ export default function Analyse() {
       });
       stream.current = s;
       setStage("camera");
-      requestAnimationFrame(() => { if (live.current) { live.current.srcObject = s; live.current.play().catch(() => {}); } });
+
     } catch {
       setError("Puttr couldn't open your camera. Allow camera access in your browser settings, or upload a video instead.");
     }
@@ -284,7 +292,7 @@ export default function Analyse() {
       {(stage === "camera" || stage === "countdown" || stage === "recording") && (
         <section className="panel mb-4">
           <div className="relative mx-auto aspect-[9/16] max-h-[64vh] w-full overflow-hidden rounded-2xl bg-black sm:aspect-video">
-            <video ref={live} playsInline muted className="absolute inset-0 size-full object-contain" />
+            <video ref={live} playsInline muted autoPlay className="absolute inset-0 size-full object-contain" />
             {stage === "countdown" && <div className="absolute inset-0 grid place-items-center text-8xl font-bold text-lime drop-shadow-lg" aria-live="assertive">{count}</div>}
             {stage === "recording" && <span className="absolute left-3 top-3 rounded-full bg-amber px-3 py-1 text-sm font-bold text-deep" aria-live="polite">Recording</span>}
           </div>
