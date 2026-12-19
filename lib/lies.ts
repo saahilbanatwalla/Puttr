@@ -4,6 +4,8 @@ import { S, type Source } from "./sources";
 export type Lie = {
   id: string;
   name: string;
+  /** Short tab label that fits five across on a phone. */
+  short: string;
   summary: string;
   setup: string[];
   swing: string[];
@@ -14,6 +16,7 @@ export type Lie = {
 export const LIES: Lie[] = [
   {
     id: "fairway",
+    short: "Fairway",
     name: "Fairway",
     summary: "A clean lie. Use your normal setup and focus on hitting the ball first, then the turf.",
     setup: [
@@ -30,6 +33,7 @@ export const LIES: Lie[] = [
   },
   {
     id: "rough",
+    short: "Rough",
     name: "Rough",
     summary: "Read the lie first. The less of the ball you can see, the more conservative you should be.",
     setup: [
@@ -46,6 +50,7 @@ export const LIES: Lie[] = [
   },
   {
     id: "bunker",
+    short: "Bunker",
     name: "Bunker (greenside)",
     summary: "Hit the sand, not the ball. The sand throws the ball out.",
     setup: [
@@ -63,6 +68,7 @@ export const LIES: Lie[] = [
   },
   {
     id: "uphill",
+    short: "Uphill",
     name: "Uphill slope",
     summary: "Your lead foot is higher than your trail foot. The slope acts like a launch pad.",
     setup: [
@@ -79,6 +85,7 @@ export const LIES: Lie[] = [
   },
   {
     id: "downhill",
+    short: "Downhill",
     name: "Downhill slope",
     summary: "Your lead foot is lower than your trail foot. The trickiest of the slopes.",
     setup: [

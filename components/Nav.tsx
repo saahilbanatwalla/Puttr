@@ -19,9 +19,10 @@ const TABS = [
 export default function Nav() {
   const path = usePathname();
   const active = (href: string) => path === href || (href === "/library" && path.startsWith("/swing"));
+  const idx = TABS.findIndex((t) => active(t.href));
   return (
     <>
-      <header className="mx-auto flex max-w-3xl items-center px-5 pb-2 pt-[calc(env(safe-area-inset-top)+16px)]">
+      <header className="mx-auto flex max-w-md items-center px-5 pb-2 pt-[calc(env(safe-area-inset-top)+16px)]">
         <Link href="/" className="flex items-center gap-2 text-2xl font-bold tracking-tight" aria-label="Puttr home">
           <span aria-hidden className="size-4 rounded-full bg-white shadow-[0_0_14px_rgba(200,249,74,0.75)]" />
           Puttr
@@ -31,7 +32,14 @@ export default function Nav() {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-[rgba(5,20,10,0.88)] pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
       >
-        <ul className="mx-auto grid max-w-3xl grid-cols-4">
+        <ul className="relative mx-auto grid max-w-md grid-cols-4">
+          {/* gliding marker behind the active tab */}
+          {idx >= 0 && (
+            <span aria-hidden="true" className="pill-glide pointer-events-none absolute left-0 top-1.5 h-[calc(100%-12px)] w-1/4 px-3"
+              style={{ transform: `translateX(${idx * 100}%)` }}>
+              <span className="block size-full rounded-2xl bg-lime/15 ring-1 ring-lime/30" />
+            </span>
+          )}
           {TABS.map((t) => {
             const on = active(t.href);
             return (
@@ -39,7 +47,7 @@ export default function Nav() {
                 <Link
                   href={t.href}
                   aria-current={on ? "page" : undefined}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold ${on ? "text-lime" : "text-white/70"}`}
+                  className={`press relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors duration-200 ${on ? "text-lime" : "text-white/70"}`}
                 >
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     {t.icon}

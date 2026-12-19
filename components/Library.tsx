@@ -3,7 +3,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { listSwings } from "@/lib/db";
 import type { SwingRecord } from "@/lib/types";
+import PillTabs from "./PillTabs";
 import ProgressChart from "./ProgressChart";
+import { SkeletonPage } from "./Skeleton";
 import { BAND_WORD, band } from "./Results";
 
 const CLUB = { driver: "Driver", wood: "Wood", iron: "Iron", wedge: "Wedge" } as const;
@@ -18,13 +20,13 @@ export default function Library() {
     listSwings().then(setSwings).catch(() => { setErr("Puttr couldn't open your saved swings in this browser."); setSwings([]); });
   }, []);
 
-  if (!swings) return <p className="text-muted">Loading your swings…</p>;
+  if (!swings) return <SkeletonPage tiles />;
   const shown = club === "all" ? swings : swings.filter((s) => s.club === club);
   const clubs = (["driver", "wood", "iron", "wedge"] as const).filter((c) => swings.some((s) => s.club === c));
 
   return (
     <div>
-      <h1 className="mb-1 text-3xl font-bold sm:text-4xl">My swings</h1>
+      <h1 className="mb-1 text-3xl font-bold">My swings</h1>
       <p className="mb-4 text-muted">{swings.length} saved on this phone.</p>
       {err && <p role="alert" className="mb-4 rounded-2xl bg-amber px-4 py-3 font-semibold text-deep">{err}</p>}
 
@@ -37,29 +39,23 @@ export default function Library() {
       ) : (
         <>
           {clubs.length > 1 && (
-            <div className="mb-4 overflow-x-auto">
-              <div className="seg" role="group" aria-label="Filter by club">
-                <button aria-pressed={club === "all"} onClick={() => setClub("all")}>All</button>
-                {clubs.map((c) => <button key={c} aria-pressed={club === c} onClick={() => setClub(c)}>{CLUB[c]}</button>)}
-              </div>
-            </div>
+            <PillTabs label="Filter by club" className="mb-4" value={club} onChange={setClub}
+              options={[{ value: "all" as const, label: "All" }, ...clubs.map((c) => ({ value: c, label: CLUB[c] }))]} />
           )}
 
           {shown.length >= 2 && (
             <section className="panel mb-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-lg font-bold">Progress</h2>
-                <div className="seg" role="group" aria-label="Chart">
-                  <button aria-pressed={chart === "overall"} onClick={() => setChart("overall")}>Score</button>
-                  <button aria-pressed={chart === "tempo"} onClick={() => setChart("tempo")}>Tempo</button>
-                </div>
+                <PillTabs label="Chart" size="sm" value={chart} onChange={setChart}
+                  options={[{ value: "overall" as const, label: "Score" }, { value: "tempo" as const, label: "Tempo" }]} />
               </div>
               <ProgressChart swings={shown} metric={chart} />
               {chart === "tempo" && <p className="mt-2 text-sm text-muted">Aim for a steady line near the dashed 3 : 1 mark.</p>}
             </section>
           )}
 
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-3">
             {shown.map((s) => {
               const b = band(s.analysis.overall);
               return (

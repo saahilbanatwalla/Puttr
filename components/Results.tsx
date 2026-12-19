@@ -111,14 +111,17 @@ function CheckRow({ m }: { m: Metric }) {
   );
 }
 
-export default function Results({ a }: { a: Analysis }) {
-  const fixes = a.metrics.filter((m) => m.score !== null && m.score < 85).sort((x, y) => (x.score ?? 0) - (y.score ?? 0));
+const fixesOf = (a: Analysis) => a.metrics.filter((m) => m.score !== null && m.score < 85).sort((x, y) => (x.score ?? 0) - (y.score ?? 0));
+
+/** Page 1: the score, the key numbers and what to work on. */
+export function ResultsSummary({ a }: { a: Analysis }) {
+  const fixes = fixesOf(a);
   return (
     <>
       <section className="panel mb-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <BigScore score={a.overall} />
-          <div className="min-w-[200px] flex-1">
+          <div className="min-w-[180px] flex-1">
             <h2 className="text-xl font-bold">{verdict(a.overall)}</h2>
             {fixes.length === 0 && <p className="mt-1 text-muted">Every check is on target or close.</p>}
             {fixes.length > 0 && (
@@ -133,11 +136,19 @@ export default function Results({ a }: { a: Analysis }) {
         </dl>
       </section>
       {fixes.length > 0 && (
-        <section className="card mb-4">
+        <section className="card">
           <h2 className="mb-1 text-xl font-bold">Work on these</h2>
           {fixes.map((m) => <FixRow key={m.key} m={m} />)}
         </section>
       )}
+    </>
+  );
+}
+
+/** Page 2: every check, tap to open. */
+export function ResultsChecks({ a }: { a: Analysis }) {
+  return (
+    <>
       <section className="card">
         <h2 className="text-xl font-bold">All {a.metrics.length} checks</h2>
         <p className="mb-2 text-sm text-muted">Tap a check to see the ideal, a tip and where it comes from.</p>

@@ -7,6 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Film your golf swing and get feedback and a training plan.",
     start_url: "/",
     display: "standalone",
+    orientation: "portrait",
     background_color: "#0b2513",
     theme_color: "#0b2513",
     icons: [

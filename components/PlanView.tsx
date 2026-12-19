@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { listSwings } from "@/lib/db";
 import { buildPlan, loadProgress, saveProgress, type ClubFilter, type Drill } from "@/lib/plan";
 import type { SwingRecord } from "@/lib/types";
+import PillTabs from "./PillTabs";
+import { SkeletonPage } from "./Skeleton";
 
 const CLUBS: { v: ClubFilter; label: string }[] = [
   { v: "all", label: "All clubs" }, { v: "driver", label: "Driver" }, { v: "wood", label: "Wood" },
@@ -12,20 +14,25 @@ const CLUBS: { v: ClubFilter; label: string }[] = [
 
 function DrillCard({ d, done, onToggle }: { d: Drill; done: boolean; onToggle: () => void }) {
   return (
-    <div className={`rounded-2xl bg-surface p-4 ${done ? "opacity-60" : ""}`}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h4 className="font-bold">{d.name}</h4>
-          <p className="text-sm text-muted">{d.reps}</p>
+    <div className={`relative rounded-2xl bg-surface transition-opacity ${done ? "opacity-60" : ""}`}>
+      <details className="group">
+        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-2 py-3 pl-4 pr-24 [&::-webkit-details-marker]:hidden">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-muted transition-transform group-open:rotate-90"><path d="M9 6l6 6-6 6" /></svg>
+          <span>
+            <span className="block font-bold leading-snug">{d.name}</span>
+            <span className="block text-sm text-muted">{d.reps}</span>
+          </span>
+        </summary>
+        <div className="px-4 pb-4 pl-10">
+          <p className="text-[15px] leading-snug">{d.how}</p>
+          <p className="mt-2 text-sm"><span className="text-muted">Swing thought:</span> <b>“{d.cue}”</b></p>
+          <a className="mt-2 inline-block text-xs text-muted underline" href={d.source.url} target="_blank" rel="noreferrer">From {d.source.label}</a>
         </div>
-        <label className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" className="size-6" checked={done} onChange={onToggle} />
-          {done ? "Done" : "Mark done"}
-        </label>
-      </div>
-      <p className="mt-2 text-[15px] leading-snug">{d.how}</p>
-      <p className="mt-2 text-sm"><span className="text-muted">Swing thought:</span> <b>“{d.cue}”</b></p>
-      <a className="mt-2 inline-block text-xs text-muted underline" href={d.source.url} target="_blank" rel="noreferrer">From {d.source.label}</a>
+      </details>
+      <label className="absolute right-3 top-2.5 flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
+        <input type="checkbox" className="size-6" checked={done} onChange={onToggle} />
+        Done
+      </label>
     </div>
   );
 }
@@ -49,11 +56,11 @@ export default function PlanView() {
     saveProgress(plan, next);
   };
 
-  if (!swings) return <p className="text-muted">Building your plan…</p>;
+  if (!swings) return <SkeletonPage />;
   if (!swings.length)
     return (
       <div>
-        <h1 className="mb-4 text-3xl font-bold sm:text-4xl">Practice plan</h1>
+        <h1 className="mb-4 text-3xl font-bold">Practice plan</h1>
         <section className="panel py-10 text-center">
           <h2 className="mb-2 text-xl font-bold">Your plan builds itself from your swings</h2>
           <p className="mx-auto mb-5 max-w-sm text-muted">Save a few swings and Puttr picks the drills that will help you most, club by club.</p>
@@ -67,18 +74,11 @@ export default function PlanView() {
 
   return (
     <div>
-      <h1 className="mb-1 text-3xl font-bold sm:text-4xl">Practice plan</h1>
-      <p className="mb-4 text-muted">No schedule. Pick a drill when you practise, mark it done, then record a few swings to see if it&apos;s working.</p>
+      <h1 className="mb-1 text-3xl font-bold">Practice plan</h1>
+      <p className="mb-4 text-muted">No schedule. Tap a drill to see how, mark it done, then record a few swings to see if it&apos;s working.</p>
 
-      <div className="mb-4 overflow-x-auto">
-        <div className="seg" role="group" aria-label="Plan for club">
-          {CLUBS.filter((c) => count(c.v) > 0).map((c) => (
-            <button key={c.v} aria-pressed={club === c.v} onClick={() => setClub(c.v)}>
-              {c.label} <span className="font-normal opacity-75">{count(c.v)}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+      <PillTabs label="Plan for club" className="mb-4" value={club} onChange={setClub}
+        options={CLUBS.filter((c) => count(c.v) > 0).map((c) => ({ value: c.v, label: <>{c.label} <span className="font-normal opacity-75">{count(c.v)}</span></> }))} />
 
       {plan && (
         <>

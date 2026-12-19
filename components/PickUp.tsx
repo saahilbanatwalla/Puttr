@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { listSwings } from "@/lib/db";
 import type { Club, SwingRecord } from "@/lib/types";
+import PillTabs from "./PillTabs";
 
 const CLUB: Record<Club, string> = { driver: "Driver", wood: "Wood", iron: "Iron", wedge: "Wedge" };
 
@@ -35,12 +36,8 @@ export default function PickUp() {
       {days >= 14 && <p className="mt-1 text-sm text-cyan">It&apos;s been a while. Run through these before your first few swings.</p>}
 
       {clubs.length > 1 && (
-        <div className="mt-3 overflow-x-auto">
-          <div className="seg" role="group" aria-label="Show the last swing for">
-            <button aria-pressed={pick === "latest"} onClick={() => setPick("latest")}>Latest</button>
-            {clubs.map((c) => <button key={c} aria-pressed={pick === c} onClick={() => setPick(c)}>{CLUB[c]}</button>)}
-          </div>
-        </div>
+        <PillTabs label="Show the last swing for" size="sm" className="mt-3" value={pick} onChange={setPick}
+          options={[{ value: "latest" as const, label: "Latest" }, ...clubs.map((c) => ({ value: c, label: CLUB[c] }))]} />
       )}
 
       <div className="mt-4 flex items-center gap-4">

@@ -11,14 +11,49 @@ let landmarkerPromise: Promise<PoseLandmarker> | null = null;
 // so the clock lives here, shared across every clip analysed in this session.
 let lastTs = 0;
 
+// Download progress for the pose model (about 9 MB, only the first time; after that the browser and
+// Puttr's offline cache keep it). Screens subscribe to show a progress bar.
+const MODEL_BYTES_FALLBACK = 9_400_000;
+let modelProgress = 0;
+const listeners = new Set<(p: number) => void>();
+export function onModelProgress(fn: (p: number) => void) {
+  listeners.add(fn);
+  fn(modelProgress);
+  return () => { listeners.delete(fn); };
+}
+function setModelProgress(p: number) {
+  modelProgress = p;
+  listeners.forEach((fn) => fn(p));
+}
+
+async function downloadModel(): Promise<Uint8Array> {
+  const res = await fetch(MODEL);
+  if (!res.ok || !res.body) throw new Error("Puttr couldn't download the body-tracking model. Check your internet connection and try again.");
+  const total = Number(res.headers.get("content-length")) || MODEL_BYTES_FALLBACK;
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    got += value.length;
+    setModelProgress(Math.min(0.99, got / total));
+  }
+  const out = new Uint8Array(got);
+  let o = 0;
+  for (const c of chunks) { out.set(c, o); o += c.length; }
+  return out;
+}
+
 export function loadLandmarker(): Promise<PoseLandmarker> {
   if (!landmarkerPromise) {
     landmarkerPromise = (async () => {
-      const { FilesetResolver, PoseLandmarker } = await import("@mediapipe/tasks-vision");
+      const [{ FilesetResolver, PoseLandmarker }, model] = await Promise.all([import("@mediapipe/tasks-vision"), downloadModel()]);
       const fileset = await FilesetResolver.forVisionTasks("/mediapipe");
       const make = (delegate: "GPU" | "CPU") =>
         PoseLandmarker.createFromOptions(fileset, {
-          baseOptions: { modelAssetPath: MODEL, delegate },
+          baseOptions: { modelAssetBuffer: model, delegate },
           runningMode: "VIDEO",
           numPoses: 1,
           minPoseDetectionConfidence: 0.5,
@@ -30,7 +65,7 @@ export function loadLandmarker(): Promise<PoseLandmarker> {
         return await make("CPU");
       }
     })();
-    landmarkerPromise.catch(() => { landmarkerPromise = null; lastTs = 0; });
+    landmarkerPromise.then(() => setModelProgress(1), () => { landmarkerPromise = null; lastTs = 0; setModelProgress(0); });
   }
   return landmarkerPromise;
 }

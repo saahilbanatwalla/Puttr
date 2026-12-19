@@ -94,14 +94,33 @@
   .field { @apply grid gap-1.5 text-sm font-semibold text-muted; }
   .input { @apply min-h-12 rounded-xl border border-line bg-paper px-3 text-base text-ink; }
 
-  .seg { @apply inline-flex max-w-full gap-1 rounded-2xl p-1; background: var(--surface); }
-  .seg > button { @apply min-h-10 cursor-pointer whitespace-nowrap rounded-xl px-3.5 font-semibold text-muted; }
-  .seg > button[aria-pressed="true"], .seg > button[aria-selected="true"] { background: var(--lime); color: var(--deep-ink); }
 
   .pill { @apply inline-block rounded-full px-2 py-0.5 text-xs font-semibold text-muted align-middle; background: var(--surface); }
+
+  /* Tap feedback: a small press-in on every button */
+  .press, .btn, .btn-alt, .btn-quiet { transition: transform 120ms ease, background-color 200ms ease, color 200ms ease, opacity 200ms ease; -webkit-tap-highlight-color: transparent; }
+  .press:active, .btn:active, .btn-alt:active, .btn-quiet:active { transform: scale(0.96); }
+
+  /* The gliding pill behind the chosen option */
+  .pill-glide { transition: transform 300ms cubic-bezier(0.3, 1.25, 0.5, 1), width 300ms cubic-bezier(0.3, 1.25, 0.5, 1); }
+
+  /* Grey placeholder shapes while something loads */
+  .skeleton { border-radius: 16px; background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,255,255,0.14) 50%, rgba(255,255,255,0.06) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+  /* Bars that stay above the bottom tab bar, within thumb reach */
+  .dock { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 64px); z-index: 15; padding: 12px 16px; background: linear-gradient(to top, rgba(11,37,19,0.96) 60%, rgba(11,37,19,0)); }
+
+  /* Countdown number pops in; save sheet slides up */
+  .count-pop { animation: count-pop 600ms cubic-bezier(0.2, 1.4, 0.4, 1); }
+  @keyframes count-pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .sheet-up { animation: sheet-up 280ms cubic-bezier(0.2, 0.9, 0.3, 1); }
+  @keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
   /* The one big moment: the score */
   .score-xl { font-size: clamp(64px, 18vw, 88px); line-height: 0.9; font-weight: 700; letter-spacing: -0.04em; color: var(--lime); font-variant-numeric: tabular-nums; }
 }
+
+@utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

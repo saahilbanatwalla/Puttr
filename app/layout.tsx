@@ -28,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <RegisterSW />
         <Nav />
-        <main className="mx-auto max-w-3xl px-4 pb-[calc(env(safe-area-inset-bottom)+104px)] pt-3">{children}</main>
+        <main className="mx-auto max-w-md overflow-x-clip px-4 pb-[calc(env(safe-area-inset-bottom)+104px)] pt-3">{children}</main>
       </body>
     </html>
   );

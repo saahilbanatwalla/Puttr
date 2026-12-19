@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { deleteSwing, getSwing } from "@/lib/db";
 import type { SwingRecord } from "@/lib/types";
 import Replay from "./Replay";
-import Results from "./Results";
+import ResultsPager from "./ResultsPager";
+import { SkeletonPage } from "./Skeleton";
 
 const CLUB = { driver: "Driver", wood: "Wood / hybrid", iron: "Iron", wedge: "Wedge" } as const;
 
@@ -26,7 +27,7 @@ export default function SwingDetail() {
     return () => URL.revokeObjectURL(u);
   }, [s]);
 
-  if (s === undefined) return <p className="text-muted">Loading…</p>;
+  if (s === undefined) return <SkeletonPage />;
   if (s === null)
     return (
       <section className="panel py-10 text-center">
@@ -45,15 +46,13 @@ export default function SwingDetail() {
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
         My swings
       </Link>
-      <h1 className="text-3xl font-bold sm:text-4xl">{CLUB[s.club]} swing</h1>
+      <h1 className="text-3xl font-bold">{CLUB[s.club]} swing</h1>
       <p className="mb-4 mt-1 text-muted">{when}</p>
       {s.note && <p className="mb-4 text-[15px]">“{s.note}”</p>}
 
-      <Results a={s.analysis} />
-
-      <section className="panel my-4">
-        <h2 className="mb-3 text-lg font-bold">Replay</h2>
-        {url ? (
+      <ResultsPager
+        a={s.analysis}
+        replay={url ? (
           <Replay src={url} W={s.videoW} H={s.videoH} track={s.track} path={s.analysis.handPath} phaseTimes={s.analysis.phaseTimes} slowmo={s.slowmo} />
         ) : (
           <>
@@ -62,9 +61,9 @@ export default function SwingDetail() {
             <p className="mt-3 text-center text-sm text-muted">The video wasn&apos;t kept for this swing. This frame shows the top of your backswing.</p>
           </>
         )}
-      </section>
+      />
 
-      <div className="grid gap-3">
+      <div className="mt-4 grid gap-3">
         <Link className="btn w-full" href="/plan">See drills in your practice plan</Link>
         {confirm ? (
           <div className="card grid gap-3">
