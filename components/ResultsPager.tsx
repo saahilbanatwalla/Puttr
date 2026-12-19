@@ -4,7 +4,7 @@ import type { Analysis } from "@/lib/types";
 import Pager from "./Pager";
 import { ResultsChecks, ResultsSummary } from "./Results";
 
-/** Swipe between Summary, All checks and Replay. */
+/** Tabs for Summary, All checks and Replay. */
 export default function ResultsPager({ a, replay }: { a: Analysis; replay: ReactNode }) {
   return (
     <Pager

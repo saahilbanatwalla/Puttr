@@ -33,7 +33,7 @@ export default function Lies() {
   return (
     <div>
       <h1 className="mb-1 text-3xl font-bold">Playing from different lies</h1>
-      <p className="mb-4 text-muted">A quick check before the shot. Swipe or tap to switch lies.</p>
+      <p className="mb-4 text-muted">A quick check before the shot. Tap a lie to switch.</p>
       {lefty && <p className="mb-4 rounded-2xl bg-surface px-4 py-3 text-sm font-semibold">You&apos;re set as left-handed: swap &quot;left&quot; and &quot;right&quot; in these tips.</p>}
       <Pager id="lie" label="Lie" tabSize="sm" pages={LIES.map((l) => ({ id: l.id, tab: l.short, content: <LieCard lie={l} /> }))} />
     </div>
