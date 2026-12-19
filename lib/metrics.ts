@@ -2,6 +2,7 @@
 // Works on a face-on video (camera facing the golfer, ball between the feet).
 import type { Analysis, Club, Frame, Hand, Metric, Category, Phases, Pt } from "./types";
 import { S, type Source } from "./sources";
+import { weightedOverall } from "./scoring";
 
 // MediaPipe pose landmark indices (person's own left/right).
 const NOSE = 0, L_EAR = 7, R_EAR = 8, L_SH = 11, R_SH = 12, L_EL = 13, R_EL = 14,
@@ -349,8 +350,7 @@ export function analyseFrames(
   const handKmh = peak * 3.6;
   const clubKmh = handKmh * CLUB_FACTOR[opts.club];
 
-  const scored = metrics.filter((m) => m.score !== null);
-  const overall = Math.round(mean(scored.map((m) => m.score as number)));
+  const overall = weightedOverall(metrics);
 
   const phases: Phases = { address, takeaway, top, impact, finish };
   const phaseTimes = Object.fromEntries(Object.entries(phases).map(([k, i]) => [k, F[i].t])) as Phases;

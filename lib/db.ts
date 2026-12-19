@@ -1,6 +1,7 @@
 "use client";
 // Tiny IndexedDB wrapper: swings live on this device only.
 import type { Profile, SwingRecord } from "./types";
+import { rescore } from "./scoring";
 
 const DB = "puttr", STORE = "swings";
 
@@ -27,11 +28,11 @@ async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBReq
 }
 
 export const saveSwing = (s: SwingRecord) => tx("readwrite", (st) => st.put(s));
-export const getSwing = (id: string) => tx<SwingRecord | undefined>("readonly", (st) => st.get(id));
+export const getSwing = async (id: string) => rescore(await tx<SwingRecord | undefined>("readonly", (st) => st.get(id)));
 export const deleteSwing = (id: string) => tx("readwrite", (st) => st.delete(id));
 export async function listSwings(): Promise<SwingRecord[]> {
   const all = await tx<SwingRecord[]>("readonly", (st) => st.getAll());
-  return all.sort((a, b) => b.createdAt - a.createdAt);
+  return all.map(rescore).sort((a, b) => b.createdAt - a.createdAt);
 }
 
 const PROFILE_KEY = "puttr-profile";

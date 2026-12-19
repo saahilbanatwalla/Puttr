@@ -1,5 +1,6 @@
 "use client";
 import type { Analysis, Category, Metric } from "@/lib/types";
+import { weightOf, WEIGHT_WORD } from "@/lib/scoring";
 
 const CATS: Category[] = ["Setup", "Backswing", "Downswing", "Finish"];
 
@@ -103,6 +104,7 @@ function CheckRow({ m }: { m: Metric }) {
       </summary>
       <div className="pb-4 pl-6">
         <p className="text-sm text-muted">Ideal: {m.idealText}{m.estimate ? " (estimated from a flat video)" : ""}</p>
+        {m.score !== null && <p className="text-sm text-muted">{WEIGHT_WORD[weightOf(m.key)]} towards your score.</p>}
         <Bar m={m} />
         <p className="text-[15px] leading-snug">{m.tip}</p>
         <Sources m={m} />
@@ -111,7 +113,10 @@ function CheckRow({ m }: { m: Metric }) {
   );
 }
 
-const fixesOf = (a: Analysis) => a.metrics.filter((m) => m.score !== null && m.score < 85).sort((x, y) => (x.score ?? 0) - (y.score ?? 0));
+/** Checks below target, biggest effect on the score first (points missed × how much the check counts). */
+const fixesOf = (a: Analysis) => a.metrics
+  .filter((m) => m.score !== null && m.score < 85)
+  .sort((x, y) => (100 - (y.score ?? 0)) * weightOf(y.key) - (100 - (x.score ?? 0)) * weightOf(x.key));
 
 /** Page 1: the score, the key numbers and what to work on. */
 export function ResultsSummary({ a }: { a: Analysis }) {
@@ -151,7 +156,23 @@ export function ResultsChecks({ a }: { a: Analysis }) {
     <>
       <section className="card">
         <h2 className="text-xl font-bold">All {a.metrics.length} checks</h2>
-        <p className="mb-2 text-sm text-muted">Tap a check to see the ideal, a tip and where it comes from.</p>
+        <p className="mb-3 text-sm text-muted">Tap a check to see the ideal, a tip and where it comes from.</p>
+        <details className="group rounded-2xl bg-black/[0.04] px-4">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 font-semibold [&::-webkit-details-marker]:hidden">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true" className="shrink-0 text-muted transition-transform group-open:rotate-90"><path d="M9 6l6 6-6 6" /></svg>
+            How your score works
+          </summary>
+          <div className="space-y-2 pb-4 text-[15px] leading-snug">
+            <p>Each check scores out of 100: 100 inside the ideal range, dropping the further outside it you are.</p>
+            <p>Your score is an average where the checks that decide the shot count more:</p>
+            <ul className="space-y-1 text-sm">
+              <li><b>Counts most (×3):</b> weight shift at impact, tempo.</li>
+              <li><b>Counts more (×2):</b> finish balance, stance width, head movement, hip sway.</li>
+              <li><b>Counts less (×1):</b> the other setup checks, lead arm, swing arc, and the turn angles a front-on camera can only estimate.</li>
+            </ul>
+            <p className="text-sm text-muted">The score rates your body movement, not where the ball went, so a good shot can still score lower if your form was off.</p>
+          </div>
+        </details>
         {CATS.map((c) => {
           const ms = a.metrics.filter((m) => m.category === c);
           if (!ms.length) return null;
