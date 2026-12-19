@@ -109,8 +109,9 @@ export default function PlanView() {
                 <section key={f.key} className="card">
                   <p className="text-sm font-semibold text-muted">Priority {i + 1}</p>
                   <h2 className="text-xl font-bold">{f.label}</h2>
+                  {f.fix && <p className="mt-1 text-[15px] leading-snug">{f.fix}</p>}
                   <p className="mb-3 mt-1 text-sm text-muted">
-                    Usually {f.dir === "low" ? "below" : "above"} the ideal of {f.idealText.toLowerCase()}. Average score {f.avgScore}.
+                    Ideal: {f.idealText}. Average score {f.avgScore}.
                   </p>
                   <div className="grid gap-3">
                     {f.drills.map((d) => <DrillCard key={d.name} d={d} done={!!done[d.name]} onToggle={() => toggle(d.name)} />)}

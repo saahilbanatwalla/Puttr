@@ -3,6 +3,7 @@
 import type { Analysis, Club, Frame, Hand, Metric, Category, Phases, Pt } from "./types";
 import { S, type Source } from "./sources";
 import { weightedOverall } from "./scoring";
+import { plainName } from "./plain";
 
 // MediaPipe pose landmark indices (person's own left/right).
 const NOSE = 0, L_EAR = 7, R_EAR = 8, L_SH = 11, R_SH = 12, L_EL = 13, R_EL = 14,
@@ -201,7 +202,7 @@ function makeMetric(key: string, value: number, club: Club): Metric {
   const miss: -1 | 0 | 1 = v < lo ? -1 : v > hi ? 1 : 0;
   const tip = miss === 0 ? s.good : miss < 0 ? s.low || s.good : s.high || s.good;
   return {
-    key, label: s.label, category: s.category, value: v, unit: s.unit, lo, hi,
+    key, label: plainName(key, s.label), category: s.category, value: v, unit: s.unit, lo, hi,
     score: score(v, lo, hi, s.tol), miss, idealText: s.ideal(lo, hi), tip, estimate: s.estimate,
     sources: s.sources,
   };

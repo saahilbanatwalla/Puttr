@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { listSwings } from "@/lib/db";
+import { listSwings, loadProfile } from "@/lib/db";
+import { bodyCtx, fixFor, plainName, said } from "@/lib/plain";
+import { weightOf } from "@/lib/scoring";
 import type { Club, SwingRecord } from "@/lib/types";
 import PillTabs from "./PillTabs";
 
@@ -26,7 +28,10 @@ export default function PickUp() {
 
   const clubs = (Object.keys(CLUB) as Club[]).filter((c) => swings.some((s) => s.club === c));
   const s = pick === "latest" ? swings[0] : swings.find((x) => x.club === pick) ?? swings[0];
-  const fixes = s.analysis.metrics.filter((m) => m.score !== null && m.score < 85).sort((a, b) => (a.score ?? 0) - (b.score ?? 0)).slice(0, 3);
+  const fixes = s.analysis.metrics.filter((m) => m.score !== null && m.score < 85)
+    .sort((a, b) => (100 - (b.score ?? 0)) * weightOf(b.key) - (100 - (a.score ?? 0)) * weightOf(a.key)).slice(0, 3);
+  const body = bodyCtx(s.analysis.metrics, loadProfile().heightCm);
+  const tipOf = (m: (typeof fixes)[number]) => `${said(m, body)} ${fixFor(m)}`.trim();
   const keep = s.analysis.metrics.filter((m) => (m.score ?? 0) >= 95).slice(0, 2);
   const days = Math.floor((Date.now() - s.createdAt) / 86400000);
 
@@ -60,12 +65,12 @@ export default function PickUp() {
         {fixes.length ? (
           <>
             <h3 className="mb-1 font-bold">Remember to work on</h3>
-            <p className="text-[15px] leading-snug"><b>{fixes[0].label}.</b> {fixes[0].tip}</p>
+            <p className="text-[15px] leading-snug"><b>{plainName(fixes[0].key, fixes[0].label)}.</b> {tipOf(fixes[0])}</p>
             {fixes.length > 1 && (
               <details className="mt-2">
                 <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-[#0e7c86]">Show {fixes.length - 1} more tip{fixes.length > 2 ? "s" : ""}</summary>
                 <ul className="mt-1 space-y-2 text-[15px] leading-snug">
-                  {fixes.slice(1).map((m) => <li key={m.key}><b>{m.label}.</b> {m.tip}</li>)}
+                  {fixes.slice(1).map((m) => <li key={m.key}><b>{plainName(m.key, m.label)}.</b> {tipOf(m)}</li>)}
                 </ul>
               </details>
             )}
@@ -73,7 +78,7 @@ export default function PickUp() {
         ) : (
           <p className="text-[15px]">Nothing needed fixing on this swing. Keep the same feel.</p>
         )}
-        {keep.length > 0 && <p className="mt-2 text-sm text-muted">Keep doing: {keep.map((m) => m.label.toLowerCase()).join(" and ")}.</p>}
+        {keep.length > 0 && <p className="mt-2 text-sm text-muted">Keep doing: {keep.map((m) => plainName(m.key, m.label).toLowerCase()).join(" and ")}.</p>}
         {fixes.length > 0 && <Link className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[#0e7c86] underline" href="/plan">Drills for this in your plan</Link>}
       </div>
     </section>

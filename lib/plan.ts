@@ -1,6 +1,7 @@
 // Builds a play-as-you-go practice list from saved swings, per club.
 // Rules only: no AI, no cost. Every drill links to the published article it comes from.
 import { SPECS } from "./metrics";
+import { fixForDir, plainIdeal, plainName } from "./plain";
 import { S, type Source } from "./sources";
 import type { Club, SwingRecord } from "./types";
 
@@ -71,7 +72,7 @@ const MAINTENANCE: Drill[] = [
 ];
 
 export type ClubFilter = Club | "all";
-export type Focus = { key: string; label: string; avgScore: number; idealText: string; dir: "low" | "high"; drills: Drill[] };
+export type Focus = { key: string; label: string; avgScore: number; idealText: string; dir: "low" | "high"; fix: string; drills: Drill[] };
 export type Plan = {
   club: ClubFilter;
   basedOn: number;
@@ -84,6 +85,9 @@ export type Plan = {
   /** Changes whenever the focus areas change, so ticked drills reset. */
   signature: string;
 };
+
+/** First drill for a check that is too low or too high. */
+export const drillFor = (key: string, dir: "low" | "high"): Drill | undefined => DRILLS[`${key}:${dir}`]?.[0];
 
 const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
@@ -104,12 +108,13 @@ export function buildPlan(all: SwingRecord[], club: ClubFilter = "all"): Plan | 
   const focus: Focus[] = ranked.filter((x) => x.s < 85).slice(0, 3).map((x) => {
     const dir = x.m < 0 ? "low" : "high";
     return {
-      key: x.key, label: SPECS[x.key].label, avgScore: Math.round(x.s),
-      idealText: latest.find((m) => m.key === x.key)?.idealText ?? "", dir,
+      key: x.key, label: plainName(x.key, SPECS[x.key].label), avgScore: Math.round(x.s),
+      idealText: (() => { const m = latest.find((y) => y.key === x.key); return m ? plainIdeal(m) : ""; })(), dir,
+      fix: fixForDir(x.key, dir),
       drills: DRILLS[`${x.key}:${dir}`] ?? MAINTENANCE.slice(0, 1),
     };
   });
-  const strengths = ranked.filter((x) => x.s >= 90).slice(-3).reverse().map((x) => SPECS[x.key].label);
+  const strengths = ranked.filter((x) => x.s >= 90).slice(-3).reverse().map((x) => plainName(x.key, SPECS[x.key].label));
 
   const overall = swings.map((s) => s.analysis.overall);
   const half = Math.floor(overall.length / 2);
